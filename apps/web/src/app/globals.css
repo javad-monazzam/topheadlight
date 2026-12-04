@@ -1,0 +1,194 @@
+@import 'tailwindcss';
+
+/* ---------- فونت محلی: Google Fonts از ایران قابل اتکا نیست ---------- */
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('/fonts/Vazirmatn-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('/fonts/Vazirmatn-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('/fonts/Vazirmatn-Bold.woff2') format('woff2');
+  font-weight: 700 900;
+  font-display: swap;
+}
+
+/* ---------- توکن‌های تم تمام‌تاریک خودرویی ---------- */
+@theme {
+  --font-sans: 'Vazirmatn', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Roboto Mono', ui-monospace, monospace;
+
+  --color-primary: #0b1220;
+  --color-on-primary: #ffffff;
+  --color-secondary: #1e293b;
+  --color-night: #05070e;
+  --color-night-2: #0c1220;
+  --color-accent: #ef233c;
+  --color-accent-strong: #d0152c;
+  --color-on-accent: #ffffff;
+  --color-background: #070a12;
+  --color-foreground: #f1f5f9;
+  --color-card: #0e1422;
+  --color-card-2: #131b2e;
+  --color-muted: #141d30;
+  --color-muted-foreground: #94a3b8;
+  --color-border: rgba(255, 255, 255, 0.09);
+  --color-ok: #34d399;
+
+  /* طیف دمای رنگ لامپ — هم توکن برند، هم داده‌ی واقعی محصول */
+  --color-k3000: #ffa733;
+  --color-k4300: #ffe0b0;
+  --color-k6000: #f4faff;
+  --color-k8000: #b9d8ff;
+
+  --radius-card: 20px;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 32px -16px rgba(0, 0, 0, 0.75);
+  --shadow-lift: 0 4px 12px rgba(0, 0, 0, 0.45), 0 28px 60px -18px rgba(0, 0, 0, 0.9);
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-accent) 30%, transparent);
+  color: #fff;
+}
+
+/* ارقام لاتین داخل متن فارسی باید LTR بمانند */
+.mono {
+  font-family: var(--font-mono);
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* فوکوس همیشه دیده شود — حذفش رایج‌ترین ایراد دسترس‌پذیری است */
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* کارت شیشه‌ای خودرویی با هایلایت ظریف لبه بالا */
+.glass-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.015) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), var(--shadow-card);
+}
+
+/* ---------- سرعت: بخش‌های پایین صفحه تا رسیدن به دید رندر نمی‌شوند ---------- */
+.lazy-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
+}
+
+/* ---------- انتقال نرم بین صفحه‌ها (مرورگرهای جدید؛ بقیه بی‌اثر) ---------- */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.22s;
+}
+
+/* ---------- ورود کارت‌ها: کوتاه، تا LCP را عقب نیندازد ---------- */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise {
+  animation: rise 0.35s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+/* ---------- پرتو هدلایت هیرو ---------- */
+@keyframes beam {
+  0%, 100% {
+    opacity: 0.55;
+    transform: translateX(-50%) scaleX(1);
+  }
+  50% {
+    opacity: 0.88;
+    transform: translateX(-50%) scaleX(1.07);
+  }
+}
+.beam {
+  transform: translateX(-50%);
+  animation: beam 6s ease-in-out infinite;
+  transform-origin: 50% 0;
+}
+
+@keyframes flicker-on {
+  0% { opacity: 0; }
+  10% { opacity: 0.8; }
+  14% { opacity: 0.12; }
+  22% { opacity: 1; }
+  100% { opacity: 1; }
+}
+.flicker-on {
+  animation: flicker-on 1.2s ease-out both;
+}
+
+/* شبکه‌ی ظریف پس‌زمینه‌ی تیره */
+.grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 30%, transparent 75%);
+}
+
+/* متن گرادیانی */
+.text-glow {
+  background: linear-gradient(95deg, #ffffff 0%, #ffd4da 42%, var(--color-accent) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* اسکرول افقی بدون نوار */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  @view-transition {
+    navigation: none;
+  }
+}

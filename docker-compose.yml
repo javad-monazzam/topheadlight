@@ -1,0 +1,45 @@
+# استقرار روی VPS ایرانی — Vercel برای مخاطب داخل ایران گزینه نیست
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: topheadlight
+      POSTGRES_USER: topheadlight
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD را در .env بگذارید}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U topheadlight -d topheadlight']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    # پورت بیرون باز نمی‌شود؛ فقط api به آن دسترسی دارد
+
+  api:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://topheadlight:${POSTGRES_PASSWORD}@db:5432/topheadlight
+      API_PORT: 4000
+      CORS_ORIGINS: ${SITE_ORIGIN:-http://localhost:3000}
+    depends_on:
+      db: { condition: service_healthy }
+    volumes:
+      - ./uploads:/app/uploads
+    expose: ['4000']
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://api:4000
+        NEXT_PUBLIC_SITE_URL: ${SITE_ORIGIN:-http://localhost:3000}
+    restart: unless-stopped
+    depends_on: [api]
+    ports: ['3000:3000']
+
+volumes:
+  pgdata:
